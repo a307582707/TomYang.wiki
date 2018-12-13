@@ -7,5 +7,7 @@
      最后，kubernetes是一个开放的开发平台，它不局限于任何一种语言以及编程接口，无论是go、java、c++还是python语言都可以映射为kubernete 
  的服务(service),并通过标准的tcp协议进行交互。
     
+    二、为什么要使用kubernetes
+ 
 
 
