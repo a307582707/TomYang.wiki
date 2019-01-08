@@ -1,13 +1,140 @@
-一、kubernetes(k8s)是什么
-     kubernetes是一个基于容器技术的分布式架构的领先方案，它是谷歌十几年的经验积累的重要成果。它被谷歌严格保密了十几年，用于大规模的集群管 
- 理系统，它基于容器技术，可实现资源管理的自动化，以及夸数据中心的资源利用率最大化。直到2015年4月，传闻许久的Brog论文伴随kubernetes的 
- 高调宣传被谷歌首次公开，人们才得以了解它更多的内幕。所以kubernetes开源之后就一鸣惊人，迅速称霸容器技术领域。
-     其次，由kubernetes提供的强大的自动化机制，系统后期的运维难度和运维成本也大幅度降低，传统的复杂的服务自理框架将会逐渐淘汰，运维人员只 
- 会更集中于业务本身。
-     最后，kubernetes是一个开放的开发平台，它不局限于任何一种语言以及编程接口，无论是go、java、c++还是python语言都可以映射为kubernete 
+## 一、kubernetes(k8s)是什么
+
+* kubernetes是一个基于容器技术的分布式架构的领先方案，它是谷歌十几年的经验积累的重要成果。它被谷歌严格保密了十几年，用于大规模的集群管  理系统，它基于容器技术，可实现资源管理的自动化，以及夸数据中心的资源利用率最大化。直到2015年4月，传闻许久的Brog论文伴随kubernetes的 高调宣传被谷歌首次公开，人们才得以了解它更多的内幕。所以kubernetes开源之后就一鸣惊人，迅速称霸容器技术领域。
+* 其次，由kubernetes提供的强大的自动化机制，系统后期的运维难度和运维成本也大幅度降低，传统的复杂的服务自理框架将会逐渐淘汰，运维人员只 
+会更集中于业务本身。
+* 最后，kubernetes是一个开放的开发平台，它不局限于任何一种语言以及编程接口，无论是go、java、c++还是python语言都可以映射为kubernete 
  的服务(service),并通过标准的tcp协议进行交互。
     
-    二、为什么要使用kubernetes
- 
+
+## 二、为什么要使用kubernetes
+
+使用kubernetes可节约运维成本，它具备超强的横向扩容能力，一个k8s集群可以从几个node的小集群平滑扩展到拥有上百个node的大规模集群，可以在线扩容，系统能否承受大量用户访问所带来的端压力。
+
+## 三、从一个简单的例子开始
+
+* 用单机k8s运行一个web程序，坏境准备
+①系统centos7，关闭防火墙及selinux
+
+       #systemctl disable firewalld
+       #systemctl stop firewalld
+       #setenforce 0
+       #sed -i 's/SELINUX=enforcing/SELINUX=disable/g' /etc/sysconfig/selinux
+    ②安装etcd和k8s软件，docker会自动下载
+    
+      # yum install -y etcd kubernetes
+     ③修改2个配置文
+    
+      #vim /etc/sysconfig/docker
+      OPTIONS='--selinux-enabled=flase --insecure-registry gcr.io'
+      #vim /etc/kubernetes/apiserver,把--adminssion_control参数中的		    ServiceAccount删除
+④启动服务
+
+    #systemctl restart etcd docker kube-apiserver kube-controller-manager kubelet kube-proxy
+至此单机版k8s搭建完成
+启动mysql服务器，vim mysql-rc.yaml
+
+    apiVersion: v1
+    kind: ReplicationController
+    metadata:
+      name: mysql
+    spec:
+      replicas: 1
+      selector:
+        app: mysql
+      template:
+        metadata:
+          labels:
+            app: mysql
+        spec:
+          containers:
+          - name: mysql
+            image: mysql
+            ports:
+            - containerPort: 3306
+            env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: "123456"
 
 
+创建好后，执行命令：
+
+    #kubectl create -f mysql-rc.yaml
+
+查看rc,pod：
+
+    #kubectl get rc
+    #kubectl get pods
+
+在创建一个mysql的service，
+
+    vim mysql-svc.yaml
+    
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: mysql
+    spec:
+      ports:
+        - port: 3306
+      selector:
+        app: mysql
+
+创建Service
+
+    #kubectl create -f mysql-svc.yaml
+    #kubectl get svc
+⑤创建myweb-rc,vim myweb-rc.yaml
+
+    apiVersion: v1
+    kind: ReplicationController
+    metadata:
+      name: myweb
+    spec:
+      replicas: 5
+      selector:
+        app: myweb
+      template:
+        metadata:
+          labels:
+            app: myweb
+        spec:
+          containers:
+          - name: myweb
+            image: kubeguide/tomcat-app:v1
+            ports:
+            - containerPort: 8080
+            env:
+            - name: MYSQL_SERVICE_HOST
+              value: 'mysql'
+            - name: MYSQL_SERVICE_PORT
+              value: '3306'
+
+    #kubectl create -f myweb-rc.yaml
+    
+   ⑥创建svc，vim myweb-svc.yaml
+
+       apiVersion: v1
+    kind: Service
+    metadata:
+      name: myweb
+    spec:
+      type: NodePort
+      ports:
+        - port: 8080
+          nodePort: 30001
+      selector:
+        app: myweb
+
+      #kubectl create -f myweb-svc.yaml
+
+最后访问IP:30001/demo/
+
+* pod的状态
+	
+		 
+		  Pending	Pod已被Kubernetes系统接受，但尚未创建一个或多个Container图像。这包括计划之前的时间以及通过网络下载图像所花费的时间，这可能需要一段时间。
+    		Running		Pod已绑定到节点，并且已创建所有Container。至少有一个Container仍在运行，或者正在启动或重新启动。
+    		Succeeded	Pod中的所有容器都已成功终止，并且不会重新启动。
+    		Failed		Pod中的所有容器都已终止，并且至少有一个Container已终止失败。也就是说，Container要么退出非零状态，要么被系统终止。
+    		Unknown		由于某种原因，无法获得Pod的状态，这通常是由于与Pod的主机通信时出错
