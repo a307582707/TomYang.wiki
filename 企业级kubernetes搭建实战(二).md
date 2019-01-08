@@ -3,7 +3,7 @@
 本次安裝的版本:1.12.3
 操作系统主机名节点及功能	IP备注
        
-       系统              主机名                   IP地址                        安装软件
+       系统              主机名                          IP地址                        安装软件
     CentOS7.4 X86_64 	k8s-master1		  	192.168.2.101	kube-apiserver、kube-controller-manager、kube-scheduler、etcd、docker、calico-image 
     CentOS7.4 X86_65 	k8s-master2			192.168.2.102	kube-apiserver、kube-controller-manager、kube-scheduler、etcd、docker、calico-image
     CentOS7.4 X86_66 	k8s-master3			192.168.2.103	kube-apiserver、kube-controller-manager、kube-scheduler、etcd、docker、calico-image
