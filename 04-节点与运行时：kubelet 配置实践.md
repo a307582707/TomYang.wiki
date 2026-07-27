@@ -1,17 +1,17 @@
 # 节点与运行时：kubelet 配置实践
 
-kubelet 是节点的“总指挥”，它直接影响 Pod 生命周期、资源隔离与稳定性。
+kubelet 是节点的总指挥，直接影响 Pod 生命周期、资源隔离与稳定性。
 本仓库提供了 master 与 node 的 systemd 单元和配置模板。
+
+worker 接入步骤见 [INFRA-01](INFRA-01-本仓HA控制面与节点接入)；NotReady 现场手册见 [SRE-08](SRE-08-深度专题-Node-NotReady根因图谱)。
 
 ## 1. 关键文件位置
 - systemd 单元：
-  - `k8s/master/systemd/kubelet.service`
-  - `k8s/master/systemd/10-kubelet.conf`
-  - `k8s/node/systemd/kubelet.service`
-  - `k8s/node/systemd/10-kubelet.conf`
+  - [`k8s/master/systemd/`](https://github.com/a307582707/TomYang/tree/master/k8s/master/systemd)
+  - [`k8s/node/systemd/`](https://github.com/a307582707/TomYang/tree/master/k8s/node/systemd)
 - kubelet 配置：
-  - `k8s/master/etc/kubelet/kubelet-conf.yml`
-  - `k8s/node/etc/kubelet/kubelet-conf.yml`
+  - [`k8s/master/etc/kubelet/kubelet-conf.yml`](https://github.com/a307582707/TomYang/blob/master/k8s/master/etc/kubelet/kubelet-conf.yml)
+  - [`k8s/node/etc/kubelet/kubelet-conf.yml`](https://github.com/a307582707/TomYang/blob/master/k8s/node/etc/kubelet/kubelet-conf.yml)
 
 ## 2. 启动参数与职责
 典型参数示例（见 `10-kubelet.conf`）：
