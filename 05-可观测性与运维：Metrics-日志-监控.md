@@ -2,7 +2,7 @@
 
 稳定的生产集群离不开可观测性。本仓库提供了监控与日志相关清单，其中部分为**历史归档（禁止直接部署）**：
 
-- Metrics Server（归档反例）：[`k8s/archived/metric-server/`](https://github.com/a307582707/TomYang/tree/master/k8s/archived/metric-server) — 见 [ARCHIVED.md](https://github.com/a307582707/TomYang/blob/master/k8s/archived/ARCHIVED.md)
+- Metrics Server（归档反例）：[`k8s/archived/metrics-server/`](https://github.com/a307582707/TomYang/tree/master/k8s/archived/metrics-server) — 见 [ARCHIVED.md](https://github.com/a307582707/TomYang/blob/master/k8s/archived/ARCHIVED.md)
 - Prometheus 栈（历史参考）：[`k8s/ExtraAddons/prometheus/`](https://github.com/a307582707/TomYang/tree/master/k8s/ExtraAddons/prometheus)
 - EFK（归档反例）：[`k8s/archived/efk/`](https://github.com/a307582707/TomYang/tree/master/k8s/archived/efk)
 - 现代示例基线：[`examples/current/observability/`](https://github.com/a307582707/TomYang/tree/master/examples/current/observability)
