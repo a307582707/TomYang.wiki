@@ -1,9 +1,12 @@
 # 可观测性与运维：Metrics/日志/监控
 
 稳定的生产集群离不开可观测性。本仓库提供了常见的监控与日志组件清单：
-- Metrics Server：`k8s/addons/metric-server/`
-- Prometheus 栈：`k8s/ExtraAddons/prometheus/`
-- EFK：`k8s/ExtraAddons/efk/`
+
+- Metrics Server：[`k8s/addons/metric-server/`](https://github.com/a307582707/TomYang/tree/master/k8s/addons/metric-server)
+- Prometheus 栈：[`k8s/ExtraAddons/prometheus/`](https://github.com/a307582707/TomYang/tree/master/k8s/ExtraAddons/prometheus)
+- EFK：[`k8s/ExtraAddons/efk/`](https://github.com/a307582707/TomYang/tree/master/k8s/ExtraAddons/efk)
+
+排查路径实践见 [SRE-04](SRE-04-可观测性落地-慢请求端到端追踪)；GPU / 推理告警见 [AIDC-01](AIDC-01-智算推理交付与运维)。
 
 ## 1. 最小可用方案
 建议先落地：

@@ -5,12 +5,14 @@ K8s 网络核心由三部分组成：
 2. Service 转发（kube-proxy）
 3. 集群 DNS（CoreDNS）
 
-本仓库已提供 Calico/Flannel、kube-proxy、CoreDNS 的基础清单。
+本仓库已提供 Calico/Flannel、kube-proxy、CoreDNS 的基础清单：
+[`k8s/addons/`](https://github.com/a307582707/TomYang/tree/master/k8s/addons)。
+节点网络类 NotReady 见 [SRE-08](SRE-08-深度专题-Node-NotReady根因图谱)。
 
 ## 1. CNI 选择与部署
 目录：
-- Calico：`k8s/addons/calico/v3.1/`
-- Flannel：`k8s/addons/flannel/`
+- Calico：[`k8s/addons/calico/v3.1/`](https://github.com/a307582707/TomYang/tree/master/k8s/addons/calico/v3.1)
+- Flannel：[`k8s/addons/flannel/`](https://github.com/a307582707/TomYang/tree/master/k8s/addons/flannel)
 
 选型建议：
 - **Calico**：策略能力强，适合生产
