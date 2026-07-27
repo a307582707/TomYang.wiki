@@ -1,5 +1,10 @@
 # RAG 检索增强生成实战
 
+> **【历史归档】** 本页保留作参考，**不作为现网操作依据**。请改用 [INFRA-01](INFRA-01-本仓HA控制面与节点接入) / [AIDC-01](AIDC-01-智算推理交付与运维) / [历史文章归档](历史文章归档)。
+>
+> 已知过时点可能包括：Kubernetes 1.11 时代命令、HAProxy/API 端口描述、`etcd.config.yml` / `*.kubeconfig` 命名、Docker 假设、外部仓库脚本依赖。
+
+
 RAG（Retrieval-Augmented Generation）把“可变知识”从模型参数中
 剥离，适合企业知识库、内部文档与实时数据场景。
 

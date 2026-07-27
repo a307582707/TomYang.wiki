@@ -293,6 +293,11 @@ done
     #wget "${CFSSL_URL}/cfssljson_linux-amd64" -O /usr/local/bin/cfssljson
     # chmod +x /usr/local/bin/cfssl /usr/local/bin/cfssljson
 # 建立集群CA keys 与Certificates
+
+> **【历史归档】** 本页保留作参考，**不作为现网操作依据**。请改用 [INFRA-01](INFRA-01-本仓HA控制面与节点接入) / [AIDC-01](AIDC-01-智算推理交付与运维) / [历史文章归档](历史文章归档)。
+>
+> 已知过时点可能包括：Kubernetes 1.11 时代命令、HAProxy/API 端口描述、`etcd.config.yml` / `*.kubeconfig` 命名、Docker 假设、外部仓库脚本依赖。
+
 在这个部分,将需要产生多个元件的Certificates,这包含Etcd、Kubernetes 元件等,并且每个集群都会有一个根数位凭证认证机构(Root Certificate Authority)被用在认证API Server 与Kubelet 端的凭证。
 * PS这边要注意CA JSON档的CN(Common Name)与O(Organization)等内容是会影响Kubernetes元件认证的。
 CN Common Name, apiserver 会从证书中提取该字段作为请求的用户名 (User Name)
