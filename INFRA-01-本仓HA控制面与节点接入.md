@@ -2,7 +2,7 @@
 
 对照 [TomYang](https://github.com/a307582707/TomYang) 清单搭建 Keepalived + HAProxy + 静态 Pod 控制面，并接入 worker。
 
-> **本文是本仓操作权威手册。** 其他 Wiki 页（含 `01-控制面…`、历史搭建长文）仅作概念或归档参考；端口、路径、文件名以本文与仓库文件为准。  
+> **本文是本仓操作权威手册。** 其他 Wiki 页（含 `01-控制面…`、历史搭建长文）仅作概念或归档参考；端口、路径、文件名以本文与仓库文件为准。
 > 架构概念可参见 [01-控制面高可用架构与启动流程](01-控制面高可用架构与启动流程)。
 
 > 清单镜像标签偏旧（apiserver `v1.11.1`、etcd `v3.3.9`）。新集群必须先替换为目标版本再执行。
@@ -28,10 +28,12 @@ kubectl / 客户端
 | HAProxy / Keepalived | [`k8s/master/etc/haproxy/`](https://github.com/a307582707/TomYang/tree/master/k8s/master/etc/haproxy)、[`k8s/master/etc/keepalived/`](https://github.com/a307582707/TomYang/tree/master/k8s/master/etc/keepalived) |
 | apiserver / CM / scheduler | [`k8s/master/manifests/`](https://github.com/a307582707/TomYang/tree/master/k8s/master/manifests) |
 | 审计 / Secret 加密 | [`k8s/master/audit/`](https://github.com/a307582707/TomYang/tree/master/k8s/master/audit)、[`k8s/master/encryption/`](https://github.com/a307582707/TomYang/tree/master/k8s/master/encryption) |
-| bootstrap / RBAC | [`k8s/master/resources/`](https://github.com/a307582707/TomYang/tree/master/k8s/master/resources) |
-| master systemd | [`k8s/master/systemd/`](https://github.com/a307582707/TomYang/tree/master/k8s/master/systemd) |
+| bootstrap / RBAC | [`k8s/master/resources/`](https://github.com/a307582707/TomYang/tree/master/k8s/master/resources)（含 `bootstrap-token-secret.yml`） |
+| master systemd | [`k8s/master/systemd/`](https://github.com/a307582707/TomYang/tree/master/k8s/master/systemd)（与静态 Pod **二选一**，勿双跑） |
 | worker kubelet | [`k8s/node/`](https://github.com/a307582707/TomYang/tree/master/k8s/node) |
-| CNI / DNS | [`k8s/addons/`](https://github.com/a307582707/TomYang/tree/master/k8s/addons) |
+| CNI / DNS | [`k8s/addons/`](https://github.com/a307582707/TomYang/tree/master/k8s/addons)（CoreDNS / Calico / Flannel；`metrics-server`/`kube-dns` 仅为 stub→[`archived`](https://github.com/a307582707/TomYang/tree/master/k8s/archived)） |
+| 占位符目录 | [`docs/placeholders/`](https://github.com/a307582707/TomYang/tree/master/docs/placeholders)（`CATALOG.md` / `catalog.json`） |
+| 配置渲染 | [`scripts/render/render.sh`](https://github.com/a307582707/TomYang/blob/master/scripts/render/render.sh) |
 | 镜像拉取（空气墙） | [`pull.sh`](https://github.com/a307582707/TomYang/blob/master/pull.sh) |
 
 ## 1. 规划与占位符
@@ -44,10 +46,11 @@ kubectl / 客户端
 | `{{ etcd_servers }}` | etcd 客户端 URL 列表 | apiserver |
 | `{{ etcd_initial_cluster }}` | etcd 初始成员 | `etc/etcd/config.yml` |
 | `{PUBLIC_IP}` / `{HOSTNAME}` | 本机地址与主机名 | etcd 配置 |
-| `{TOKEN_ID}` / `{TOKEN_SECRET}` | bootstrap token | `resources/bootstrap-token-Secret.yml` |
+| `{TOKEN_ID}` / `{TOKEN_SECRET}` | bootstrap token | `resources/bootstrap-token-secret.yml` |
 | `{{ interface }}` | VIP 绑定网卡 | keepalived |
+| `{{ HAPROXY_STATS_USER }}` / `{{ HAPROXY_STATS_PASSWORD }}` | HAProxy stats 基本认证 | `etc/haproxy/haproxy.cfg`（见 `docs/placeholders/`） |
 
-建议先写一张表（节点名、IP、角色、VIP、网卡），再批量渲染配置。
+建议先写一张表（节点名、IP、角色、VIP、网卡），再用 [`scripts/render/render.sh`](https://github.com/a307582707/TomYang/blob/master/scripts/render/render.sh) 批量渲染（输出默认 `.rendered/`，勿把真实密钥写回 Git）。
 
 ## 2. 证书
 
@@ -62,7 +65,7 @@ kubectl / 客户端
 
 1. `ca`、`etcd-ca`、`front-proxy-ca`
 2. `apiserver`（SAN 必须含 VIP、各 master IP、`kubernetes` 等 DNS）
-3. `etcd`、`front-proxy-client`、`admin`、`manager`、`scheduler`、`kube-proxy`、`kubelet`（如预签）
+3. `etcd`、`front-proxy-client`、`admin`、`controller-manager`（CSR：`controller-manager-csr.json`）、`scheduler`、`kube-proxy`、`kubelet`（如预签）
 4. ServiceAccount 密钥对 `sa.pub` / `sa.key`
 
 相关说明见 [02-证书、鉴权与审计策略](02-证书、鉴权与审计策略)。
@@ -96,14 +99,16 @@ ETCDCTL_API=3 etcdctl \
 
 本仓约定：
 
-- HAProxy 监听 **`:8443`**，后端为各节点 apiserver（清单中 apiserver `--secure-port=5443`）
+- HAProxy **frontend** 监听 **`:8443`**（含 `0.0.0.0` 与 `127.0.0.1`）
+- **backend `k8s-api`** 转发到各 master 的 kube-apiserver **`:5443`**（清单 `--secure-port=5443`）；模板中 `server` 行需按节点补齐，例如 `server m1 <IP>:5443 check`
+- stats 可选监听 `:8006`，账密使用占位符（禁止 `admin:admin`）；限制管理网 / ACL
 - Keepalived 通过 `check_haproxy.sh` 探测 `https://VIP:8443/`
 
 步骤：
 
-1. 渲染 `etc/haproxy/haproxy.cfg`，在 `backend k8s-api` 中补齐各 master 的 `server` 行
+1. 渲染 `etc/haproxy/haproxy.cfg`，在 `backend k8s-api` 中补齐各 master 的 `server …:5443` 行
 2. 渲染 `etc/keepalived/keepalived.conf` 与 `check_haproxy.sh`
-3. 放置对应静态 Pod（`manifests/haproxy.yml`、`manifests/keepalived.yml`）或改为宿主机 systemd（二选一，勿双跑）
+3. 放置对应静态 Pod（`manifests/haproxy.yml`、`manifests/keepalived.yml`）或改为宿主机 systemd（二选一，勿双跑；模式说明见仓内 `docs/runbooks/control-plane-deployment-mode.md`）
 4. 确认 VIP 只出现在一台 master：
 
 ```bash
@@ -141,7 +146,7 @@ curl -k https://<VIP>:8443/healthz
 kubectl apply -f k8s/master/resources/kubelet-bootstrap-rbac.yml
 kubectl apply -f k8s/master/resources/apiserver-to-kubelet-rbac.yml
 # 替换 TOKEN 后
-kubectl apply -f k8s/master/resources/bootstrap-token-Secret.yml
+kubectl apply -f k8s/master/resources/bootstrap-token-secret.yml
 ```
 
 ## 5. Worker 接入

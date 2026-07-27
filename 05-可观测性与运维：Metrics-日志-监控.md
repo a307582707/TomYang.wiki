@@ -18,15 +18,17 @@
 历史目录结构（`k8s/ExtraAddons/prometheus/`）：
 - `operator/`：Prometheus Operator（**CRD 需另装**）
 - `prometheus/`：Prometheus 实例
-- `alertmanater/`：告警组件
+- `alertmanager/`：Alertmanager（告警组件；目录名已与组件名对齐）
 - `node-exporter/` & `kube-state-metrics/`
 - `grafana/`
+- `servicemonitor/`、`kube-service-discovery/`
 
 建议：
 - 先启用 node-exporter + kube-state-metrics
 - 按需启用 servicemonitor
 - 规划存储与保留策略（建议外接存储）
-- 完整限制见仓库 `docs/audits/observability-completeness.md`
+- 完整限制见仓库 [`docs/audits/observability-completeness.md`](https://github.com/a307582707/TomYang/blob/master/docs/audits/observability-completeness.md)
+- 密钥注入示例（虚构）：[`examples/current/security/`](https://github.com/a307582707/TomYang/tree/master/examples/current/security)
 
 ## 3. 日志系统（EFK）
 旧 EFK 已迁至：
