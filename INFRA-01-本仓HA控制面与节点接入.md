@@ -48,6 +48,7 @@ kubectl / 客户端
 | `{PUBLIC_IP}` / `{HOSTNAME}` | 本机地址与主机名 | etcd 配置 |
 | `{TOKEN_ID}` / `{TOKEN_SECRET}` | bootstrap token | `resources/bootstrap-token-secret.yml` |
 | `{{ interface }}` | VIP 绑定网卡 | keepalived |
+| `{{ HAPROXY_STATS_BIND }}` | HAProxy stats 监听地址（非 `0.0.0.0`） | `etc/haproxy/haproxy.cfg` |
 | `{{ HAPROXY_STATS_USER }}` / `{{ HAPROXY_STATS_PASSWORD }}` | HAProxy stats 基本认证 | `etc/haproxy/haproxy.cfg`（见 `docs/placeholders/`） |
 
 建议先写一张表（节点名、IP、角色、VIP、网卡），再用 [`scripts/render/render.sh`](https://github.com/a307582707/TomYang/blob/master/scripts/render/render.sh) 批量渲染（输出默认 `.rendered/`，勿把真实密钥写回 Git）。
@@ -101,7 +102,7 @@ ETCDCTL_API=3 etcdctl \
 
 - HAProxy **frontend** 监听 **`:8443`**（含 `0.0.0.0` 与 `127.0.0.1`）
 - **backend `k8s-api`** 转发到各 master 的 kube-apiserver **`:5443`**（清单 `--secure-port=5443`）；模板中 `server` 行需按节点补齐，例如 `server m1 <IP>:5443 check`
-- stats 可选监听 `:8006`，账密使用占位符（禁止 `admin:admin`）；限制管理网 / ACL
+- stats 使用 `bind {{ HAPROXY_STATS_BIND }}:8006`（默认示例 `127.0.0.1`），账密使用占位符（禁止弱口令）；限制管理网 / ACL — 见 [`haproxy-stats-hardening.md`](https://github.com/a307582707/TomYang/blob/master/examples/current/security/haproxy-stats-hardening.md)
 - Keepalived 通过 `check_haproxy.sh` 探测 `https://VIP:8443/`
 
 步骤：
@@ -191,3 +192,23 @@ kubectl -n kube-system get pod -o wide
 - [02-证书、鉴权与审计策略](02-证书、鉴权与审计策略)
 - [04-节点与运行时：kubelet 配置实践](04-节点与运行时：kubelet 配置实践)
 - [05-可观测性与运维：Metrics-日志-监控](05-可观测性与运维：Metrics-日志-监控)
+
+## 9. 现代清单与 Runbook
+
+控制面搭建完成后，工作负载与可观测性请走 **现代基线**，勿与 `k8s/archived/` 混用：
+
+| 用途 | 主仓入口 |
+|------|----------|
+| 总览 | [`examples/current/README.md`](https://github.com/a307582707/TomYang/blob/master/examples/current/README.md) |
+| metrics-server | [`metrics-server-skeleton.yml`](https://github.com/a307582707/TomYang/blob/master/examples/current/observability/metrics-server-skeleton.yml) |
+| Ingress | [`examples/current/ingress/`](https://github.com/a307582707/TomYang/tree/master/examples/current/ingress) |
+| 日志 | [`observability/logging/`](https://github.com/a307582707/TomYang/tree/master/examples/current/observability/logging) |
+| 监控 | [`monitoring-stack-skeleton/`](https://github.com/a307582707/TomYang/tree/master/examples/current/observability/monitoring-stack-skeleton) |
+
+运维 Runbook（证书、etcd、静态 Pod / systemd 双模式）：
+
+| 主题 | 文档 |
+|------|------|
+| etcd 备份恢复 | [`docs/runbooks/etcd-backup-restore.md`](https://github.com/a307582707/TomYang/blob/master/docs/runbooks/etcd-backup-restore.md) |
+| 证书轮换 | [`docs/runbooks/certificate-rotation.md`](https://github.com/a307582707/TomYang/blob/master/docs/runbooks/certificate-rotation.md) |
+| 控制面部署模式 | [`docs/runbooks/control-plane-deployment-mode.md`](https://github.com/a307582707/TomYang/blob/master/docs/runbooks/control-plane-deployment-mode.md) |

@@ -2,6 +2,16 @@
 
 - [Home](Home)
 - [推荐阅读顺序](Home#推荐阅读顺序)
+- [现代 vs 历史](Home#现代-vs-历史边界)
+- [现代 skeleton 速查](Home#现代-skeleton-速查)
+- [Runbook 链接](Home#runbook主仓blob-链接)
+
+### 现代基线
+- [examples/current（代码仓）](https://github.com/a307582707/TomYang/tree/master/examples/current)
+- [metrics-server skeleton](https://github.com/a307582707/TomYang/blob/master/examples/current/observability/metrics-server-skeleton.yml)
+- [Ingress 示例](https://github.com/a307582707/TomYang/tree/master/examples/current/ingress)
+- [日志 Fluent Bit](https://github.com/a307582707/TomYang/tree/master/examples/current/observability/logging)
+- [监控栈 skeleton](https://github.com/a307582707/TomYang/tree/master/examples/current/observability/monitoring-stack-skeleton)
 
 ### INFRA
 - [INFRA-01 HA 控制面](INFRA-01-本仓HA控制面与节点接入)

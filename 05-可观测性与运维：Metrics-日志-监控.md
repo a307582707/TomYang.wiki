@@ -1,11 +1,25 @@
 # 可观测性与运维：Metrics/日志/监控
 
-稳定的生产集群离不开可观测性。本仓库提供了监控与日志相关清单，其中部分为**历史归档（禁止直接部署）**：
+稳定的生产集群离不开可观测性。本仓库区分 **现代基线** 与 **历史归档（禁止直接部署）**：
 
-- Metrics Server（归档反例）：[`k8s/archived/metrics-server/`](https://github.com/a307582707/TomYang/tree/master/k8s/archived/metrics-server) — 见 [ARCHIVED.md](https://github.com/a307582707/TomYang/blob/master/k8s/archived/ARCHIVED.md)
-- Prometheus 栈（历史参考）：[`k8s/ExtraAddons/prometheus/`](https://github.com/a307582707/TomYang/tree/master/k8s/ExtraAddons/prometheus)
-- EFK（归档反例）：[`k8s/archived/efk/`](https://github.com/a307582707/TomYang/tree/master/k8s/archived/efk)
-- 现代示例基线：[`examples/current/observability/`](https://github.com/a307582707/TomYang/tree/master/examples/current/observability)
+## 边界速查
+
+| 类型 | 路径 | 说明 |
+|------|------|------|
+| **现代（推荐）** | [`examples/current/observability/`](https://github.com/a307582707/TomYang/tree/master/examples/current/observability) | metrics-server / logging / monitoring skeleton |
+| 历史参考 | [`k8s/ExtraAddons/prometheus/`](https://github.com/a307582707/TomYang/tree/master/k8s/ExtraAddons/prometheus) | 旧 Operator 栈结构 |
+| **禁止 apply** | [`k8s/archived/metrics-server/`](https://github.com/a307582707/TomYang/tree/master/k8s/archived/metrics-server) | insecure kubelet 抓取 — 见 [ARCHIVED.md](https://github.com/a307582707/TomYang/blob/master/k8s/archived/ARCHIVED.md) |
+| **禁止 apply** | [`k8s/archived/efk/`](https://github.com/a307582707/TomYang/tree/master/k8s/archived/efk) | 旧 EFK privileged 反例 |
+
+### 现代 skeleton 直链
+
+| 组件 | 文件 |
+|------|------|
+| Metrics Server | [`metrics-server-skeleton.yml`](https://github.com/a307582707/TomYang/blob/master/examples/current/observability/metrics-server-skeleton.yml) |
+| 日志（Fluent Bit） | [`logging/`](https://github.com/a307582707/TomYang/tree/master/examples/current/observability/logging) |
+| Prometheus/Grafana 骨架 | [`prometheus-skeleton.yml`](https://github.com/a307582707/TomYang/blob/master/examples/current/observability/prometheus-skeleton.yml)、[`grafana-skeleton.yml`](https://github.com/a307582707/TomYang/blob/master/examples/current/observability/grafana-skeleton.yml) |
+| 监控栈（Operator 向） | [`monitoring-stack-skeleton/`](https://github.com/a307582707/TomYang/tree/master/examples/current/observability/monitoring-stack-skeleton) |
+| Ingress（配套入口） | [`examples/current/ingress/`](https://github.com/a307582707/TomYang/tree/master/examples/current/ingress) |
 
 排查路径实践见 [SRE-04](SRE-04-可观测性落地-慢请求端到端追踪)；GPU / 推理告警见 [AIDC-01](AIDC-01-智算推理交付与运维)。
 
